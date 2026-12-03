@@ -34,9 +34,9 @@ public sealed class PasswordResetService(IUnitOfWork uow, IPasswordHasher<UserAc
             await uow.InTransactionAsync(async () =>
             {
                 // Retire any code still open for this user so only the newest OTP is accepted.
-                var open = await uow.Repository<PasswordReset>().ListAsync(
+                var open = await uow.Repository<PasswordReset>().ListTrackedAsync(
                     x => x.UserId == user.Id && x.VerifiedUtc == null && x.ResetCompletedUtc == null && x.ExpiresAtUtc > Now,
-                    1, 100, ct);
+                    ct);
                 foreach (var row in open) row.ExpiresAtUtc = Now;
 
                 uow.Repository<PasswordReset>().Add(new PasswordReset
@@ -63,9 +63,9 @@ public sealed class PasswordResetService(IUnitOfWork uow, IPasswordHasher<UserAc
         var user = await uow.Repository<UserAccount>().FindAsync(x => x.NormalizedEmail == normalized, ct);
         if (user is null || !user.IsActive) throw InvalidCode();
 
-        var reset = (await uow.Repository<PasswordReset>().ListAsync(
+        var reset = (await uow.Repository<PasswordReset>().ListTrackedAsync(
                 x => x.UserId == user.Id && x.VerifiedUtc == null && x.ResetCompletedUtc == null && x.ExpiresAtUtc > Now,
-                1, 20, ct))
+                ct))
             .OrderByDescending(x => x.Id).FirstOrDefault();
         if (reset is null) throw InvalidCode();
         if (reset.Attempts >= MaxAttempts)
@@ -146,7 +146,8 @@ public sealed class PasswordResetService(IUnitOfWork uow, IPasswordHasher<UserAc
         };
         try
         {
-            var principal = new JwtSecurityTokenHandler().ValidateToken(token, parameters, out _);
+            var handler = new JwtSecurityTokenHandler { MapInboundClaims = false };
+            var principal = handler.ValidateToken(token, parameters, out _);
             if (principal.FindFirst("purpose")?.Value != "password_reset") throw InvalidToken();
             return principal;
         }
