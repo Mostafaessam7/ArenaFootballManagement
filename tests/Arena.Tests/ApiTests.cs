@@ -12,6 +12,9 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.AspNetCore.TestHost;
+using Arena.Application.Interfaces;
 using Xunit;
 
 namespace Arena.Tests;
@@ -20,6 +23,7 @@ public sealed class ArenaFactory : WebApplicationFactory<Program>
 {
     private readonly string dbName = "arena-api-" + Guid.NewGuid().ToString("N");
     private SqliteConnection? keeper;
+    public CapturingEmailSender Email { get; } = new();
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         var connection = $"Data Source={dbName};Mode=Memory;Cache=Shared";
@@ -29,6 +33,11 @@ public sealed class ArenaFactory : WebApplicationFactory<Program>
         builder.UseSetting("ConnectionStrings:Arena",connection);
         builder.UseSetting("Jwt:SigningKey","Test-only-key-never-use-in-deployment-123456789");
         builder.UseSetting("Jwt:Issuer","Arena.Api");builder.UseSetting("Jwt:Audience","Arena.Client");
+        builder.ConfigureTestServices(services =>
+        {
+            services.RemoveAll<IEmailSender>();
+            services.AddSingleton<IEmailSender>(Email);
+        });
     }
     public async Task InitializeAsync()
     {

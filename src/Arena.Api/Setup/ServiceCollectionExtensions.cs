@@ -11,6 +11,7 @@ using Arena.Application.Features.Tickets;
 using Arena.Application.Features.Tournaments;
 using Arena.Application.Features.Teams;
 using Arena.Application.Features.Venues;
+using Arena.Infrastructure.Email;
 using Arena.Infrastructure.Queries;
 using Arena.Infrastructure.Repositories;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -61,6 +62,10 @@ public static class ServiceCollectionExtensions
         return services;
     }
 
+    /// <summary>Outbound email (SMTP) used by security flows such as password reset.</summary>
+    public static IServiceCollection AddArenaEmail(this IServiceCollection services) =>
+        services.AddScoped<IEmailSender, SmtpEmailSender>();
+
     /// <summary>
     /// JWT bearer authentication. Every request re-checks that the account is still active and has
     /// the same role as in the token. <paramref name="requireSigningKey"/> is false only for setup commands.
@@ -73,6 +78,7 @@ public static class ServiceCollectionExtensions
             throw new InvalidOperationException("Set Jwt__SigningKey to a random secret of at least 32 bytes. See scripts/start-demo.ps1.");
         services.AddScoped<IPasswordHasher<UserAccount>, PasswordHasher<UserAccount>>();
         services.AddScoped<AuthService>();
+        services.AddScoped<PasswordResetService>();
         services.AddAuthorization();
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
         {
@@ -88,6 +94,9 @@ public static class ServiceCollectionExtensions
             {
                 OnTokenValidated = async context =>
                 {
+                    // A password-reset token is signed like an access token but must never authenticate requests.
+                    if (context.Principal?.FindFirstValue("purpose") == "password_reset")
+                    { context.Fail("A password reset token cannot be used as an access token."); return; }
                     if (!int.TryParse(context.Principal?.FindFirstValue(JwtRegisteredClaimNames.Sub), out var id))
                     { context.Fail("Invalid subject."); return; }
                     var user = await context.HttpContext.RequestServices.GetRequiredService<IUnitOfWork>()

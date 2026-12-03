@@ -13,6 +13,7 @@ var schemaIndex = Array.IndexOf(args, "--export-schema");
 
 builder.Services.AddArenaPersistence(builder.Configuration, builder.Environment);
 builder.Services.AddArenaApplication();
+builder.Services.AddArenaEmail();
 builder.Services.AddArenaAuthentication(builder.Configuration, requireSigningKey: !init && schemaIndex < 0);
 builder.Services.AddArenaRateLimiting();
 builder.Services.AddProblemDetails();

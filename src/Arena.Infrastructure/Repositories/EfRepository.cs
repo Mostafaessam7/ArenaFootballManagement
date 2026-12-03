@@ -23,6 +23,14 @@ public sealed class EfRepository<T>(ArenaDbContext db) : IRepository<T> where T 
         return await query.OrderBy(x => x.Id).Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(ct);
     }
 
+    /// <summary>Tracked query (the change tracker applies) for flows that load then mutate the results.</summary>
+    public async Task<IReadOnlyList<T>> ListTrackedAsync(Expression<Func<T, bool>>? predicate = null, CancellationToken ct = default)
+    {
+        IQueryable<T> query = db.Set<T>();
+        if (predicate is not null) query = query.Where(predicate);
+        return await query.OrderBy(x => x.Id).ToListAsync(ct);
+    }
+
     public Task<bool> AnyAsync(Expression<Func<T, bool>> predicate, CancellationToken ct = default) =>
         db.Set<T>().AnyAsync(predicate, ct);
 

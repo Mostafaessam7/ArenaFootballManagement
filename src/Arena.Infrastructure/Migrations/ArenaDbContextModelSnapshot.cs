@@ -22,7 +22,7 @@ namespace Arena.Infrastructure.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("Arena.Domain.Booking", b =>
+            modelBuilder.Entity("Arena.Domain.Entities.Booking", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -78,7 +78,7 @@ namespace Arena.Infrastructure.Migrations
                         });
                 });
 
-            modelBuilder.Entity("Arena.Domain.MatchPlayerStat", b =>
+            modelBuilder.Entity("Arena.Domain.Entities.MatchPlayerStat", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -133,7 +133,62 @@ namespace Arena.Infrastructure.Migrations
                         });
                 });
 
-            modelBuilder.Entity("Arena.Domain.Player", b =>
+            modelBuilder.Entity("Arena.Domain.Entities.PasswordReset", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("ExpiresAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("OtpHash")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("nvarchar(512)");
+
+                    b.Property<DateTime?>("ResetCompletedUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ResetTokenExpiresAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("ResetTokenId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("VerifiedUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ResetTokenId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("PasswordResets", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_PasswordReset_Attempts", "[Attempts] >= 0");
+
+                            t.HasCheckConstraint("CK_PasswordReset_State", "([VerifiedUtc] IS NULL AND [ResetTokenId] IS NULL AND [ResetTokenExpiresAtUtc] IS NULL) OR ([VerifiedUtc] IS NOT NULL AND [ResetTokenId] IS NOT NULL AND [ResetTokenExpiresAtUtc] IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("Arena.Domain.Entities.Player", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -171,7 +226,7 @@ namespace Arena.Infrastructure.Migrations
                     b.ToTable("Players", (string)null);
                 });
 
-            modelBuilder.Entity("Arena.Domain.PlayerMembership", b =>
+            modelBuilder.Entity("Arena.Domain.Entities.PlayerMembership", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -212,7 +267,7 @@ namespace Arena.Infrastructure.Migrations
                         });
                 });
 
-            modelBuilder.Entity("Arena.Domain.ResultAudit", b =>
+            modelBuilder.Entity("Arena.Domain.Entities.ResultAudit", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -259,7 +314,7 @@ namespace Arena.Infrastructure.Migrations
                     b.ToTable("ResultAudits", (string)null);
                 });
 
-            modelBuilder.Entity("Arena.Domain.SportEvent", b =>
+            modelBuilder.Entity("Arena.Domain.Entities.SportEvent", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -327,7 +382,7 @@ namespace Arena.Infrastructure.Migrations
                     b.UseTphMappingStrategy();
                 });
 
-            modelBuilder.Entity("Arena.Domain.Team", b =>
+            modelBuilder.Entity("Arena.Domain.Entities.Team", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -373,7 +428,7 @@ namespace Arena.Infrastructure.Migrations
                     b.ToTable("Teams", (string)null);
                 });
 
-            modelBuilder.Entity("Arena.Domain.Ticket", b =>
+            modelBuilder.Entity("Arena.Domain.Entities.Ticket", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -417,7 +472,7 @@ namespace Arena.Infrastructure.Migrations
                         });
                 });
 
-            modelBuilder.Entity("Arena.Domain.TicketOffer", b =>
+            modelBuilder.Entity("Arena.Domain.Entities.TicketOffer", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -471,7 +526,7 @@ namespace Arena.Infrastructure.Migrations
                         });
                 });
 
-            modelBuilder.Entity("Arena.Domain.Tournament", b =>
+            modelBuilder.Entity("Arena.Domain.Entities.Tournament", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -525,7 +580,7 @@ namespace Arena.Infrastructure.Migrations
                         });
                 });
 
-            modelBuilder.Entity("Arena.Domain.TournamentRoster", b =>
+            modelBuilder.Entity("Arena.Domain.Entities.TournamentRoster", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -568,7 +623,7 @@ namespace Arena.Infrastructure.Migrations
                         });
                 });
 
-            modelBuilder.Entity("Arena.Domain.TournamentTeam", b =>
+            modelBuilder.Entity("Arena.Domain.Entities.TournamentTeam", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -596,7 +651,7 @@ namespace Arena.Infrastructure.Migrations
                     b.ToTable("TournamentTeams", (string)null);
                 });
 
-            modelBuilder.Entity("Arena.Domain.UserAccount", b =>
+            modelBuilder.Entity("Arena.Domain.Entities.UserAccount", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -650,7 +705,7 @@ namespace Arena.Infrastructure.Migrations
                         });
                 });
 
-            modelBuilder.Entity("Arena.Domain.Venue", b =>
+            modelBuilder.Entity("Arena.Domain.Entities.Venue", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -691,9 +746,9 @@ namespace Arena.Infrastructure.Migrations
                         });
                 });
 
-            modelBuilder.Entity("Arena.Domain.CommunityEvent", b =>
+            modelBuilder.Entity("Arena.Domain.Entities.CommunityEvent", b =>
                 {
-                    b.HasBaseType("Arena.Domain.SportEvent");
+                    b.HasBaseType("Arena.Domain.Entities.SportEvent");
 
                     b.Property<string>("Description")
                         .IsRequired()
@@ -718,9 +773,9 @@ namespace Arena.Infrastructure.Migrations
                     b.HasDiscriminator().HasValue("Community");
                 });
 
-            modelBuilder.Entity("Arena.Domain.MatchEvent", b =>
+            modelBuilder.Entity("Arena.Domain.Entities.MatchEvent", b =>
                 {
-                    b.HasBaseType("Arena.Domain.SportEvent");
+                    b.HasBaseType("Arena.Domain.Entities.SportEvent");
 
                     b.Property<int?>("AwayScore")
                         .HasColumnType("int");
@@ -767,30 +822,30 @@ namespace Arena.Infrastructure.Migrations
                     b.HasDiscriminator().HasValue("Match");
                 });
 
-            modelBuilder.Entity("Arena.Domain.Booking", b =>
+            modelBuilder.Entity("Arena.Domain.Entities.Booking", b =>
                 {
-                    b.HasOne("Arena.Domain.TicketOffer", null)
+                    b.HasOne("Arena.Domain.Entities.TicketOffer", null)
                         .WithMany()
                         .HasForeignKey("TicketOfferId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Arena.Domain.UserAccount", null)
+                    b.HasOne("Arena.Domain.Entities.UserAccount", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Arena.Domain.MatchPlayerStat", b =>
+            modelBuilder.Entity("Arena.Domain.Entities.MatchPlayerStat", b =>
                 {
-                    b.HasOne("Arena.Domain.MatchEvent", null)
+                    b.HasOne("Arena.Domain.Entities.MatchEvent", null)
                         .WithMany()
                         .HasForeignKey("MatchId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Arena.Domain.TournamentRoster", null)
+                    b.HasOne("Arena.Domain.Entities.TournamentRoster", null)
                         .WithMany()
                         .HasForeignKey("TournamentId", "TeamId", "PlayerId")
                         .HasPrincipalKey("TournamentId", "TeamId", "PlayerId")
@@ -798,100 +853,109 @@ namespace Arena.Infrastructure.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Arena.Domain.PlayerMembership", b =>
+            modelBuilder.Entity("Arena.Domain.Entities.PasswordReset", b =>
                 {
-                    b.HasOne("Arena.Domain.Player", null)
+                    b.HasOne("Arena.Domain.Entities.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Arena.Domain.Entities.PlayerMembership", b =>
+                {
+                    b.HasOne("Arena.Domain.Entities.Player", null)
                         .WithMany()
                         .HasForeignKey("PlayerId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Arena.Domain.Team", null)
+                    b.HasOne("Arena.Domain.Entities.Team", null)
                         .WithMany()
                         .HasForeignKey("TeamId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Arena.Domain.ResultAudit", b =>
+            modelBuilder.Entity("Arena.Domain.Entities.ResultAudit", b =>
                 {
-                    b.HasOne("Arena.Domain.UserAccount", null)
+                    b.HasOne("Arena.Domain.Entities.UserAccount", null)
                         .WithMany()
                         .HasForeignKey("ActorId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Arena.Domain.MatchEvent", null)
+                    b.HasOne("Arena.Domain.Entities.MatchEvent", null)
                         .WithMany()
                         .HasForeignKey("MatchId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Arena.Domain.SportEvent", b =>
+            modelBuilder.Entity("Arena.Domain.Entities.SportEvent", b =>
                 {
-                    b.HasOne("Arena.Domain.UserAccount", null)
+                    b.HasOne("Arena.Domain.Entities.UserAccount", null)
                         .WithMany()
                         .HasForeignKey("OrganizerId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Arena.Domain.Venue", null)
+                    b.HasOne("Arena.Domain.Entities.Venue", null)
                         .WithMany()
                         .HasForeignKey("VenueId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Arena.Domain.Team", b =>
+            modelBuilder.Entity("Arena.Domain.Entities.Team", b =>
                 {
-                    b.HasOne("Arena.Domain.UserAccount", null)
+                    b.HasOne("Arena.Domain.Entities.UserAccount", null)
                         .WithMany()
                         .HasForeignKey("ManagerId")
                         .OnDelete(DeleteBehavior.Restrict);
                 });
 
-            modelBuilder.Entity("Arena.Domain.Ticket", b =>
+            modelBuilder.Entity("Arena.Domain.Entities.Ticket", b =>
                 {
-                    b.HasOne("Arena.Domain.Booking", null)
+                    b.HasOne("Arena.Domain.Entities.Booking", null)
                         .WithMany()
                         .HasForeignKey("BookingId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Arena.Domain.UserAccount", null)
+                    b.HasOne("Arena.Domain.Entities.UserAccount", null)
                         .WithMany()
                         .HasForeignKey("CheckedInById")
                         .OnDelete(DeleteBehavior.Restrict);
                 });
 
-            modelBuilder.Entity("Arena.Domain.TicketOffer", b =>
+            modelBuilder.Entity("Arena.Domain.Entities.TicketOffer", b =>
                 {
-                    b.HasOne("Arena.Domain.SportEvent", null)
+                    b.HasOne("Arena.Domain.Entities.SportEvent", null)
                         .WithMany()
                         .HasForeignKey("EventId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Arena.Domain.Tournament", b =>
+            modelBuilder.Entity("Arena.Domain.Entities.Tournament", b =>
                 {
-                    b.HasOne("Arena.Domain.UserAccount", null)
+                    b.HasOne("Arena.Domain.Entities.UserAccount", null)
                         .WithMany()
                         .HasForeignKey("OrganizerId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Arena.Domain.TournamentRoster", b =>
+            modelBuilder.Entity("Arena.Domain.Entities.TournamentRoster", b =>
                 {
-                    b.HasOne("Arena.Domain.Player", null)
+                    b.HasOne("Arena.Domain.Entities.Player", null)
                         .WithMany()
                         .HasForeignKey("PlayerId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Arena.Domain.TournamentTeam", null)
+                    b.HasOne("Arena.Domain.Entities.TournamentTeam", null)
                         .WithMany()
                         .HasForeignKey("TournamentId", "TeamId")
                         .HasPrincipalKey("TournamentId", "TeamId")
@@ -899,31 +963,31 @@ namespace Arena.Infrastructure.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Arena.Domain.TournamentTeam", b =>
+            modelBuilder.Entity("Arena.Domain.Entities.TournamentTeam", b =>
                 {
-                    b.HasOne("Arena.Domain.Team", null)
+                    b.HasOne("Arena.Domain.Entities.Team", null)
                         .WithMany()
                         .HasForeignKey("TeamId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Arena.Domain.Tournament", null)
+                    b.HasOne("Arena.Domain.Entities.Tournament", null)
                         .WithMany()
                         .HasForeignKey("TournamentId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Arena.Domain.MatchEvent", b =>
+            modelBuilder.Entity("Arena.Domain.Entities.MatchEvent", b =>
                 {
-                    b.HasOne("Arena.Domain.TournamentTeam", null)
+                    b.HasOne("Arena.Domain.Entities.TournamentTeam", null)
                         .WithMany()
                         .HasForeignKey("TournamentId", "AwayTeamId")
                         .HasPrincipalKey("TournamentId", "TeamId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Arena.Domain.TournamentTeam", null)
+                    b.HasOne("Arena.Domain.Entities.TournamentTeam", null)
                         .WithMany()
                         .HasForeignKey("TournamentId", "HomeTeamId")
                         .HasPrincipalKey("TournamentId", "TeamId")
